@@ -1,1 +1,18 @@
-const CACHE='heat-calendar-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+const CACHE = 'heat-calendar-v2';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(
+    ASSETS.map(asset => new Request(asset, { cache: 'reload' }))
+  )));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.delete('heat-calendar-v1'));
+});
+
+self.addEventListener('fetch', event => {
+  event.respondWith(caches.open(CACHE).then(cache =>
+    cache.match(event.request).then(response => response || fetch(event.request))
+  ));
+});
